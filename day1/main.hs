@@ -16,7 +16,7 @@ addOne key list = helper key list []
     helper key [] acc = acc
     helper key (l:ls) acc =
       if key == (fst l) then helper key ls ((fst l, (snd l) + 1):acc)
-      else helper key ls l:acc
+      else helper key ls (l:acc)
 
 
 -- 1 is most common
@@ -28,13 +28,18 @@ rankOrdering xs = helper xs []
     helper [] dict = dict
     helper (x:xs) dict =  
       if x `existsIn` dict then
-        addOne x dict
+        helper xs (addOne x dict)
       else
-        dict
-  
+        helper (xs) ((x,1):dict)
+
+sortList :: [(Int, Int)] -> [(Int,Int)]
+sortList [] = []
+sortList (l:ls) = 
+
 main :: IO ()
 main = do
   contents <- readFile "input.txt"
-  let ints = parseInts contents 
+  let list = lines contents
+  let ints = parseInts list
   let oi = rankOrdering ints
   print oi
