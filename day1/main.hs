@@ -34,7 +34,10 @@ rankOrdering xs = helper xs []
 
 sortList :: [(Int, Int)] -> [(Int,Int)]
 sortList [] = []
-sortList (l:ls) = 
+sortList ls = helper ls []
+  where
+    helper [] sortedList = sortedList
+    helper (l:ls) (l:[]) = 
 
 main :: IO ()
 main = do
