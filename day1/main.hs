@@ -1,8 +1,9 @@
 #!/usr/bin/env runhaskell
 
-dictLookupTemplate :: Int -> [(Int, Int)] -> (Int -> a) -> a
+import Data.Maybe (mapMaybe)
+import Text.Read (readMaybe)
 
-
+parseInts = mapMaybe readMaybe 
 
 existsIn :: Int -> [(Int, Int)] -> Bool
 existsIn key [] = False
@@ -10,9 +11,12 @@ existsIn key (l:ls) =
   if key == (fst l) then True else key `existsIn` ls
 
 addOne :: Int -> [(Int, Int)] -> [(Int, Int)]
-addOne key [] = []
-addOne key (l:ls) =
-  if key == (fst l)
+addOne key list = helper key list []
+  where 
+    helper key [] acc = acc
+    helper key (l:ls) acc =
+      if key == (fst l) then helper key ls ((fst l, (snd l) + 1):acc)
+      else helper key ls l:acc
 
 
 -- 1 is most common
@@ -21,15 +25,16 @@ addOne key (l:ls) =
 rankOrdering :: [Int] -> [(Int, Int)]
 rankOrdering xs = helper xs []
   where
-    helper (x:xs) dict
-    if x `existsIn` dict then
-      addOne x dict
+    helper [] dict = dict
+    helper (x:xs) dict =  
+      if x `existsIn` dict then
+        addOne x dict
+      else
+        dict
   
-
-
-
-
 main :: IO ()
 main = do
-    contents <- readFile "input.txt"
-    putStrLn contents
+  contents <- readFile "input.txt"
+  let ints = parseInts contents 
+  let oi = rankOrdering ints
+  print oi
